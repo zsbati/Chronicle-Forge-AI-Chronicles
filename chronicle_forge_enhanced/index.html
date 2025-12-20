@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang='en'>
+
+<head>
+    <meta charset='UTF-8'>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Chronicle Forge: AI Chronicles</title>
+    <script src="config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            /* Ensure full height */
+            overflow-x: hidden;
+            /* Prevent horizontal scroll */
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .character-creator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+            max-width: 100%;
+            /* Prevent overflow */
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .abilities-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .abilities-panel h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .abilities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ability-item {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            /* Increased padding */
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            /* Larger font */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            /* Added bold */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            /* Added shadow */
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #333;
+            font-weight: bold;
+            border: 2px solid #fff;
+            /* Added border */
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.3);
+            /* Brighter */
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            /* Added border */
+        }
+
+        .buttons {
+            position: fixed;
+            bottom: 10px;
+            left: 20%;
+            right: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border-radius: 15px;
+            display: flex;
+            gap: 10px;
+            /* Reduced gap */
+            justify-content: center;
+            flex-wrap: wrap;
+            /* Allow wrapping if needed */
+            max-width: 90%;
+            /* Prevent overflow */
+        }
+
+        .btn {
+            padding: 8px 12px;
+            /* Slightly smaller padding */
+            font-size: 0.9rem;
+            /* Slightly smaller text */
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .class-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .class-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .class-card.selected {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .class-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .class-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        #characterCanvas {
+            width: 100%;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .stat input {
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .class-card.selected {
+            animation: pulse 0.5s ease-in-out;
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class='container'>
+        <header>
+            <h1>Chronicle Forge: AI Chronicles</h1>
+            <p class='subtitle'>Create Your Legendary RPG Character</p>
+        </header>
+
+        <!-- AI Configuration Section -->
+        <div class='panel' style='margin-bottom: 30px;'>
+            <h2>AI Configuration</h2>
+            <div style='display: grid; grid-template-columns: 1fr auto; gap: 15px; align-items: end;'>
+                <div>
+                    <label for='apiKey' style='display: block; margin-bottom: 5px; color: #ffd700;'>OpenAI API Key:</label>
+                    <input type='password' id='apiKey' placeholder='sk-...' 
+                           style='width: 100%; padding: 10px; border: 1px solid rgba(255, 255, 255, 0.3); 
+                                  border-radius: 5px; background: rgba(255, 255, 255, 0.1); color: #fff;'>
+                </div>
+                <button onclick='saveApiKey()' class='btn btn-primary'>Save API Key</button>
+            </div>
+            <div id='apiStatus' style='margin-top: 10px; text-align: center;'></div>
+        </div>
+
+        <main class='character-creator'>
+            <section class='panel'>
+                <h2>Choose Your Class</h2>
+                <div class='class-grid'>
+                    <div class='class-card' data-class='warrior'>
+                        <div class='class-name'>Warrior</div>
+                        <div class='class-description'>Master of combat and heavy armor</div>
+                    </div>
+                    <div class='class-card' data-class='mage'>
+                        <div class='class-name'>Mage</div>
+                        <div class='class-description'>Wielder of arcane magic</div>
+                    </div>
+                    <div class='class-card' data-class='rogue'>
+                        <div class='class-name'>Rogue</div>
+                        <div class='class-description'>Stealthy and agile assassin</div>
+                    </div>
+                    <div class='class-card' data-class='priest'>
+                        <div class='class-name'>Priest</div>
+                        <div class='class-description'>Divine healer and protector</div>
+                    </div>
+                    <div class='class-card' data-class='inquisitor'>
+                        <div class='class-name'>Inquisitor</div>
+                        <div class='class-description'>Hunter of dark forces</div>
+                    </div>
+                    <div class='class-card' data-class='latin-teacher'>
+                        <div class='class-name'>Latin Teacher</div>
+                        <div class='class-description'>Scholar of ancient words</div>
+                    </div>
+                    <div class='class-card' data-class='executioner'>
+                        <div class='class-name'>Executioner</div>
+                        <div class='class-description'>Bringer of final justice</div>
+                    </div>
+                    <div class='class-card' data-class='healer'>
+                        <div class='class-name'>Healer</div>
+                        <div class='class-description'>Master of restoration arts</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class='panel'>
+                <h2>Character Details</h2>
+                <canvas id='characterCanvas'></canvas>
+
+                <div class="abilities-panel">
+                    <h3>Class Abilities</h3>
+                    <div id="abilitiesList"></div>
+                </div>
+                <div class='stats'>
+                    <div class='stat'>
+                        <label for='characterName'>Name</label>
+                        <input type='text' id='characterName' placeholder='Enter character name'>
+                    </div>
+                    <div class='stat'>
+                        <label for='strength'>Strength</label>
+                        <input type='number' id='strength' min='1' max='20' value='10'>
+                    </div>
+                    <div class='stat'>
+                        <label for='dexterity'>Dexterity</label>
+                        <input type='number' id='dexterity' min='1' max='20' value='10'>
+                    </div>
+                    <div class='stat'>
+                        <label for='intelligence'>Intelligence</label>
+                        <input type='number' id='intelligence' min='1' max='20' value='10'>
+                    </div>
+                    <div class='stat'>
+                        <label for='wisdom'>Wisdom</label>
+                        <input type='number' id='wisdom' min='1' max='20' value='10'>
+                    </div>
+                    <div class='stat'>
+                        <label for='charisma'>Charisma</label>
+                        <input type='number' id='charisma' min='1' max='20' value='10'>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class='buttons'>
+            <button onclick="alert('JavaScript works!')" style="position: fixed; top: 10px; left: 10px;"></button>
+            <button class='btn btn-secondary' id='randomizeBtn'>Randomize Character</button>
+            <button class='btn btn-primary' id='adventureBtn'>Adventure Mode</button>
+            <button class='btn btn-secondary' id='saveBtn'>Save Character</button>
+            <button class='btn btn-secondary' id='loadBtn'>Load Character</button>
+            <button class='btn btn-secondary' onclick='generateAIBackstory()'>AI Backstory</button>
+            <button class='btn btn-primary' onclick='startAIAdventure()' style='background: linear-gradient(45deg, #667eea, #764ba2);'>AI Adventure</button>
+            <button class='btn btn-danger' onclick='clearDatabase()'>Clear Database</button>
+        </div>
+    </div>
+
+    <script src='game.js'></script>
+</body>
+
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicle Forge: AI Chronicles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .neon-text {
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(0, 255, 127, 0.3);
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-5xl font-bold text-white neon-text mb-2">Chronicle Forge: AI Chronicles</h1>
+            <p class="text-xl text-gray-200">An AI-Powered RPG Adventure</p>
+        </header>
+
+        <!-- API Key Section -->
+        <div id="apiSection" class="glass-effect rounded-lg p-6 mb-8 max-w-2xl mx-auto">
+            <h2 class="text-2xl font-bold text-white mb-4">AI Configuration</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-white mb-2">OpenAI API Key:</label>
+                    <input type="password" id="apiKey" placeholder="sk-..." 
+                           class="w-full p-3 rounded bg-white/20 text-white placeholder-gray-300 border border-white/30">
+                </div>
+                <button onclick="saveApiKey()" 
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded transition">
+                    Save API Key
+                </button>
+                <div id="apiStatus" class="text-center text-white"></div>
+            </div>
+        </div>
+
+        <!-- Character Creation Section -->
+        <div id="characterSection" class="glass-effect rounded-lg p-6 mb-8 max-w-4xl mx-auto hidden">
+            <h2 class="text-3xl font-bold text-white mb-6">Character Creation</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Left Column: Character Info -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-white mb-2">Character Name:</label>
+                        <input type="text" id="charName" placeholder="Enter character name..." 
+                               class="w-full p-3 rounded bg-white/20 text-white placeholder-gray-300 border border-white/30">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white mb-2">Character Class:</label>
+                        <select id="charClass" onchange="updateClassInfo()" 
+                                class="w-full p-3 rounded bg-white/20 text-white border border-white/30">
+                            <option value="">Select a class...</option>
+                            <option value="priest">Priest</option>
+                            <option value="inquisitor">Inquisitor</option>
+                            <option value="latin-teacher">Latin Teacher</option>
+                        </select>
+                    </div>
+
+                    <div id="classInfo" class="text-white p-4 bg-white/10 rounded hidden"></div>
+                </div>
+
+                <!-- Right Column: Canvas -->
+                <div class="text-center">
+                    <canvas id="characterCanvas" width="300" height="300" 
+                            class="border-2 border-white/30 rounded-lg bg-white/10"></canvas>
+                    <div id="charStats" class="mt-4 text-white space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- AI Backstory Section -->
+            <div class="mt-6">
+                <h3 class="text-xl font-bold text-white mb-3">AI-Generated Backstory</h3>
+                <div id="aiBackstory" class="p-4 bg-white/10 rounded text-white min-h-[100px]"></div>
+                <button onclick="generateAIBackstory()" 
+                        class="mt-3 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded transition">
+                    Generate AI Backstory
+                </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 mt-6">
+                <button onclick="saveCharacter()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded transition">
+                    Save Character
+                </button>
+                <button onclick="startAIAdventure()" 
+                        class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 px-6 rounded transition ai-glow">
+                    Start AI Adventure
+                </button>
+                <button onclick="loadCharacter()" 
+                        class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded transition">
+                    Load Character
+                </button>
+            </div>
+        </div>
+
+        <!-- Adventure Section -->
+        <div id="adventureSection" class="glass-effect rounded-lg p-6 max-w-4xl mx-auto hidden">
+            <div id="adventureContent" class="text-white"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
