@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('DOM Content Loaded!');
     setupEventListeners();
     drawCharacter();
+    initializeDemoToggle();
 });
 // Game state
 let currentCharacter = {
@@ -30,12 +31,6 @@ const classes = {
     executioner: { name: 'Executioner', primaryStat: 'strength', color: '#2d3436' },
     healer: { name: 'Healer', primaryStat: 'wisdom', color: '#00b894' }
 };
-
-// Initialize the game
-document.addEventListener('DOMContentLoaded', () => {
-    setupEventListeners();
-    drawCharacter();
-});
 
 function setupEventListeners() {
     console.log('Setting up event listeners...');
@@ -783,22 +778,39 @@ async function generateAIBackstory() {
     try {
         showNotification('Generating AI backstory...');
         
-        // Demo mode - generate backstory without API call
-        const backstories = {
-            priest: `${currentCharacter.name} was born in a small village where faith was the only comfort in harsh times. From childhood, they showed remarkable compassion and an uncanny ability to soothe troubled souls. When a mysterious plague swept through their region, ${currentCharacter.name} prayed tirelessly and miraculously helped many recover. Word of their gift reached the Grand Temple, where they were invited to train as a priest. Now they serve as a beacon of hope, carrying the weight of others' burdens while seeking to understand the divine mysteries that guide their path.`,
+        // Check if demo mode is enabled
+        let backstory;
+        if (isDemoModeEnabled()) {
+            // Demo mode - generate backstory without API call
+            const backstories = {
+                priest: `${currentCharacter.name} was born in a small village where faith was the only comfort in harsh times. From childhood, they showed remarkable compassion and an uncanny ability to soothe troubled souls. When a mysterious plague swept through their region, ${currentCharacter.name} prayed tirelessly and miraculously helped many recover. Word of their gift reached the Grand Temple, where they were invited to train as a priest. Now they serve as a beacon of hope, carrying the weight of others' burdens while seeking to understand the divine mysteries that guide their path.`,
+                
+                inquisitor: `${currentCharacter.name} grew up in a city plagued by dark cults and forbidden magic. After witnessing their family fall victim to a demonic ritual, they dedicated their life to rooting out evil. Trained in the arts of detection and interrogation, ${currentCharacter.name} developed an almost supernatural ability to sense deception. They joined the Sacred Inquisition, where their methods, while controversial, proved undeniably effective. Now they walk the fine line between justice and fanaticism, forever vigilant against the shadows that threaten to consume the realm.`,
+                
+                'latin-teacher': `${currentCharacter.name} discovered their passion for ancient languages while studying forgotten texts in a monastery library. They became obsessed with the power of words and how ancient incantations could shape reality. After years of research, ${currentCharacter.name} uncovered that Latin wasn't just a language but a key to understanding the fundamental laws of magic. They now teach others while secretly seeking to unlock the ultimate power hidden in ancient manuscripts. Their knowledge makes them both respected and feared, as they understand truths that others can barely comprehend.`,
+                
+                warrior: `${currentCharacter.name} was forged in the crucible of countless battles, starting as a village defender against raiders. Their natural talent for strategy and combat caught the attention of a legendary sword master who took them under their wing. Through years of intense training, ${currentCharacter.name} learned that true strength comes not just from muscle, but from discipline and purpose. Now they serve as a mercenary with a code, taking on causes that align with their growing sense of justice. Their reputation precedes them, as does the burden of choices made in the heat of battle.`,
+                
+                mage: `${currentCharacter.name} always felt different, seeing the world in ways others couldn't. Strange phenomena followed them - objects floating, whispers on the wind, visions of things to come. Discovered by a wandering mage during a particularly vivid magical episode, ${currentCharacter.name} was taken to the Academy of Arcane Arts. There they learned to harness their innate abilities, discovering they had an unprecedented connection to the magical weave. Now they seek to understand the true nature of their power while avoiding those who would exploit it.`,
+                
+                rogue: `${currentCharacter.name} learned early that survival depended on staying invisible. Growing up in the shadowy underbelly of a great city, they mastered the arts of stealth, lockpicking, and misdirection. After a heist gone wrong revealed they'd been manipulated by a crime lord, ${currentCharacter.name} turned their skills toward helping those who couldn't help themselves. They now walk a fine line between thief and hero, using their shadowy talents to expose corruption while keeping their own identity hidden. Every day is a risk, but freedom is worth the danger.`
+            };
             
-            inquisitor: `${currentCharacter.name} grew up in a city plagued by dark cults and forbidden magic. After witnessing their family fall victim to a demonic ritual, they dedicated their life to rooting out evil. Trained in the arts of detection and interrogation, ${currentCharacter.name} developed an almost supernatural ability to sense deception. They joined the Sacred Inquisition, where their methods, while controversial, proved undeniably effective. Now they walk the fine line between justice and fanaticism, forever vigilant against the shadows that threaten to consume the realm.`,
+            backstory = backstories[currentCharacter.class] || backstories.priest;
+        } else {
+            // AI mode - use real OpenAI API
+            const apiKey = localStorage.getItem('openai_api_key') || 'your-api-key-here';
+            if (apiKey === 'your-api-key-here') {
+                throw new Error('Please set your OpenAI API key in the AI Configuration section or enable Demo Mode');
+            }
             
-            'latin-teacher': `${currentCharacter.name} discovered their passion for ancient languages while studying forgotten texts in a monastery library. They became obsessed with the power of words and how ancient incantations could shape reality. After years of research, ${currentCharacter.name} uncovered that Latin wasn't just a language but a key to understanding the fundamental laws of magic. They now teach others while secretly seeking to unlock the ultimate power hidden in ancient manuscripts. Their knowledge makes them both respected and feared, as they understand truths that others can barely comprehend.`,
+            const messages = [
+                {role: "system", content: "You are a creative fantasy storyteller. Generate compelling character backstories that are detailed, engaging, and fit the character's class."},
+                {role: "user", content: `Generate a backstory for a ${currentCharacter.class} named ${currentCharacter.name}. Include their motivations, background, and what led them to their current path. Make it 3-4 sentences long and engaging.`}
+            ];
             
-            warrior: `${currentCharacter.name} was forged in the crucible of countless battles, starting as a village defender against raiders. Their natural talent for strategy and combat caught the attention of a legendary sword master who took them under their wing. Through years of intense training, ${currentCharacter.name} learned that true strength comes not just from muscle, but from discipline and purpose. Now they serve as a mercenary with a code, taking on causes that align with their growing sense of justice. Their reputation precedes them, as does the burden of choices made in the heat of battle.`,
-            
-            mage: `${currentCharacter.name} always felt different, seeing the world in ways others couldn't. Strange phenomena followed them - objects floating, whispers on the wind, visions of things to come. Discovered by a wandering mage during a particularly vivid magical episode, ${currentCharacter.name} was taken to the Academy of Arcane Arts. There they learned to harness their innate abilities, discovering they had an unprecedented connection to the magical weave. Now they seek to understand the true nature of their power while avoiding those who would exploit it.`,
-            
-            rogue: `${currentCharacter.name} learned early that survival depended on staying invisible. Growing up in the shadowy underbelly of a great city, they mastered the arts of stealth, lockpicking, and misdirection. After a heist gone wrong revealed they'd been manipulated by a crime lord, ${currentCharacter.name} turned their skills toward helping those who couldn't help themselves. They now walk a fine line between thief and hero, using their shadowy talents to expose corruption while keeping their own identity hidden. Every day is a risk, but freedom is worth the danger.`
-        };
-        
-        const backstory = backstories[currentCharacter.class] || backstories.priest;
+            backstory = await callOpenAI(messages);
+        }
         
         // Update character with AI backstory
         currentCharacter.backstory = backstory;
@@ -845,7 +857,9 @@ async function startAIAdventure() {
     try {
         showNotification('Starting AI adventure...');
         
-        // Demo mode - generate adventure without API call
+        // Check if demo mode is enabled
+        if (isDemoModeEnabled()) {
+            // Demo mode - generate adventure without API call
         const adventures = {
             priest: `The Grand Temple of Atheria is in chaos. The Sacred Chalice has been stolen, and panic spreads through the city. As ${currentCharacter.name}, a devoted priest, you're summoned by the High Priest. "The chalice's power is corrupting whoever stole it," she says, her voice trembling. "We need someone with both faith and wisdom to recover it before darkness consumes our land."
 
@@ -909,9 +923,26 @@ What do you do?
         };
         
         const adventureContent = adventures[currentCharacter.class] || adventures.priest;
-        
-        // Display the AI-generated adventure
-        showAIAdventureScene(adventureContent);
+            
+            // Display the AI-generated adventure
+            showAIAdventureScene(adventureContent);
+        } else {
+            // AI mode - use real OpenAI API
+            const apiKey = localStorage.getItem('openai_api_key') || 'your-api-key-here';
+            if (apiKey === 'your-api-key-here') {
+                throw new Error('Please set your OpenAI API key in the AI Configuration section or enable Demo Mode');
+            }
+            
+            const messages = [
+                {role: "system", content: "You are a creative fantasy adventure generator. Create engaging, interactive adventures with meaningful choices that match the character's class and abilities."},
+                {role: "user", content: `Create an adventure opening for a ${currentCharacter.class} named ${currentCharacter.name}. Set up an interesting scenario with a clear goal and present 3 distinct choices the character can make. Make it 4-5 sentences long and engaging.`}
+            ];
+            
+            const adventureContent = await callOpenAI(messages);
+            
+            // Display the AI-generated adventure
+            showAIAdventureScene(adventureContent);
+        }
         
     } catch (error) {
         console.error('AI Error:', error);
@@ -971,6 +1002,42 @@ function showAIAdventureScene(content) {
 
 // Track adventure state for multi-level choices
 let adventureHistory = [];
+
+// AI/Demo mode toggle
+let isDemoMode = true;
+
+// Initialize demo mode toggle
+function initializeDemoToggle() {
+    const toggle = document.getElementById('demoModeToggle');
+    const status = document.getElementById('modeStatus');
+    
+    // Load saved preference
+    const savedMode = localStorage.getItem('demoMode');
+    if (savedMode !== null) {
+        isDemoMode = savedMode === 'true';
+        toggle.checked = isDemoMode;
+    }
+    
+    updateModeStatus();
+    
+    // Add event listener
+    toggle.addEventListener('change', function() {
+        isDemoMode = this.checked;
+        localStorage.setItem('demoMode', isDemoMode.toString());
+        updateModeStatus();
+        showNotification(isDemoMode ? 'Demo Mode activated' : 'AI Mode activated');
+    });
+}
+
+function updateModeStatus() {
+    const status = document.getElementById('modeStatus');
+    status.textContent = `Currently: ${isDemoMode ? 'Demo Mode' : 'AI Mode'}`;
+    status.style.color = isDemoMode ? '#ffd700' : '#00ff00';
+}
+
+function isDemoModeEnabled() {
+    return isDemoMode;
+}
 
 async function makeAIChoice(choiceNumber) {
     try {
