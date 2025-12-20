@@ -758,9 +758,15 @@ function endAdventure() {
 
 // AI Integration Functions
 function saveApiKey() {
-    const apiKey = document.getElementById('apiKey').value;
+    const apiKey = document.getElementById('apiKey').value.trim();
     if (!apiKey) {
         showNotification('Please enter an API key');
+        return;
+    }
+    
+    // Validate API key format (starts with 'sk-')
+    if (!apiKey.startsWith('sk-')) {
+        showNotification('Invalid API key format. OpenAI keys start with "sk-"');
         return;
     }
     
@@ -799,8 +805,8 @@ async function generateAIBackstory() {
             backstory = backstories[currentCharacter.class] || backstories.priest;
         } else {
             // AI mode - use real OpenAI API
-            const apiKey = localStorage.getItem('openai_api_key') || 'your-api-key-here';
-            if (apiKey === 'your-api-key-here') {
+            const apiKey = getApiKey();
+            if (!apiKey || apiKey === 'your-api-key-here') {
                 throw new Error('Please set your OpenAI API key in the AI Configuration section or enable Demo Mode');
             }
             
@@ -928,8 +934,8 @@ What do you do?
             showAIAdventureScene(adventureContent);
         } else {
             // AI mode - use real OpenAI API
-            const apiKey = localStorage.getItem('openai_api_key') || 'your-api-key-here';
-            if (apiKey === 'your-api-key-here') {
+            const apiKey = getApiKey();
+            if (!apiKey || apiKey === 'your-api-key-here') {
                 throw new Error('Please set your OpenAI API key in the AI Configuration section or enable Demo Mode');
             }
             
